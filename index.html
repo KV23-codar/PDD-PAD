@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDD & PAD Data</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Cambria', Georgia, 'Times New Roman', serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 50%, #42a5f5 100%);
+      padding: 20px;
+    }
+
+    .top-header {
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 18px;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .window-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 14px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .window-title {
+      background: #0a2e66;
+      color: #ffffff;
+      padding: 16px 20px;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.8px;
+    }
+
+    .window-body {
+      padding: 25px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 14px;
+    }
+
+    .label-box {
+      width: 42%;
+      padding-right: 10px;
+    }
+
+    .label-box input {
+      width: 100%;
+      padding: 12px;
+      background: #eef3fb;
+      border: 1px solid #c5d6f0;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #0a2e66;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .value-box {
+      width: 58%;
+    }
+
+    .value-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #b0c4de;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #222;
+      outline: none;
+    }
+
+    .value-box input[readonly] {
+      background-color: #f8f9fa;
+      color: #333;
+      font-weight: 600;
+    }
+
+    #crisId {
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .status-msg {
+      font-size: 13px;
+      text-align: center;
+      margin-top: -2px;
+      margin-bottom: 12px;
+      min-height: 28px;
+      line-height: 28px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-weight: 400;
+      background: transparent;
+      color: #546e7a;
+      transition: all 0.2s ease;
+    }
+
+    .status-msg.info {
+      background: #eef6ff;
+      color: #4a6fa5;
+      border: 1px solid #d6e6fa;
+    }
+
+    .status-msg.success {
+      background: #effaf3;
+      color: #3d7a57;
+      border: 1px solid #ccebd8;
+    }
+
+    .status-msg.error {
+      background: #fff3f3;
+      color: #a45353;
+      border: 1px solid #f5d2d2;
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .btn-pdd {
+      background: linear-gradient(135deg, #00695c, #00897b);
+    }
+
+    .btn-pad {
+      background: linear-gradient(135deg, #c62828, #e53935);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 24, 54, 0.65);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 660px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.38);
+    }
+
+    .modal-header {
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header.pdd-hdr {
+      background: linear-gradient(135deg, #004d40, #00796b);
+    }
+
+    .modal-header.pad-hdr {
+      background: linear-gradient(135deg, #8e0000, #d32f2f);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0a2e66;
+      letter-spacing: 0.5px;
+    }
+
+    .form-field input,
+    .form-field select {
+      padding: 11px 12px;
+      border: 1.5px solid #b8cae2;
+      border-radius: 9px;
+      font-size: 14px;
+      color: #1f2937;
+      outline: none;
+      background: #ffffff;
+    }
+
+    .form-field input[readonly] {
+      background: #eef3fb;
+      color: #374151;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+
+    .form-field input.calc-pdd {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0c4a6e;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .form-field input.calc-pad {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .form-field input.remark-input {
+      background: #f5fbf7;
+      border-color: #7ec49c;
+      color: #244b35;
+      font-weight: 500;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: #6b7c93;
+      font-weight: 400;
+    }
+
+    .modal-status {
+      margin-top: 14px;
+      min-height: 28px;
+      line-height: 28px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 400;
+      text-align: center;
+      background: transparent;
+      color: #546e7a;
+    }
+
+    .modal-status.info {
+      background: #eef6ff;
+      color: #4a6fa5;
+      border: 1px solid #d6e6fa;
+    }
+
+    .modal-status.success {
+      background: #effaf3;
+      color: #3d7a57;
+      border: 1px solid #ccebd8;
+    }
+
+    .modal-status.error {
+      background: #fff3f3;
+      color: #a45353;
+      border: 1px solid #f5d2d2;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn-submit-pdd {
+      flex: 2;
+      padding: 12px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #00695c, #00897b);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-submit-pad {
+      flex: 2;
+      padding: 12px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #c62828, #e53935);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-header">SDL LOBBY , SECR</div>
+
+  <div class="window-card">
+    <div class="window-title">PDD &amp; PAD Data</div>
+
+    <div class="window-body">
+      <table>
+        <tr>
+          <td class="label-box"><input type="text" value="CRIS ID" readonly></td>
+          <td class="value-box">
+            <input
+              type="text"
+              id="crisId"
+              placeholder="SDL1234"
+              maxlength="7"
+              pattern="[A-Za-z]{3}[0-9]{4}"
+              oninput="handleCrisInput(this)"
+            >
+          </td>
+        </tr>
+        <tr>
+          <td class="label-box"><input type="text" value="CREW NAME" readonly></td>
+          <td class="value-box">
+            <input type="text" id="crewName" placeholder="ऑटोमैटिक फेच होगा..." readonly>
+          </td>
+        </tr>
+        <tr>
+          <td class="label-box"><input type="text" value="DESIGNATION" readonly></td>
+          <td class="value-box">
+            <input type="text" id="designation" placeholder="ऑटोमैटिक फेच होगा..." readonly>
+          </td>
+        </tr>
+      </table>
+
+      <div id="statusMsg" class="status-msg"></div>
+
+      <div class="btn-container">
+        <button type="button" class="btn btn-pdd" onclick="openPddForm()">PDD</button>
+        <button type="button" class="btn btn-pad" onclick="openPadForm()">PAD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDD फॉर्म मोडल -->
+  <div id="pddModal" class="modal-backdrop" onclick="backdropClose(event, 'pddModal')">
+    <div class="modal-card">
+      <div class="modal-header pdd-hdr">
+        <h2>PDD ENTRY FORM — SDL LOBBY , SECR</h2>
+        <button type="button" class="close-btn" onclick="closeModal('pddModal')">&times;</button>
+      </div>
+
+      <form id="pddForm" class="modal-body" onsubmit="submitPddForm(event)">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="pddTimestamp">1. TIME STAMP</label>
+            <input type="text" id="pddTimestamp" readonly>
+          </div>
+
+          <div class="form-field">
+            <label for="pddDate">2. DATE</label>
+            <input type="date" id="pddDate" required>
+          </div>
+
+          <div class="form-field">
+            <label for="pddCrewId">3. CREW ID (NOT EDITABLE)</label>
+            <input type="text" id="pddCrewId" readonly>
+          </div>
+
+          <div class="form-field">
+            <label for="pddCrewName">4. CREW NAME (NOT EDITABLE)</label>
+            <input type="text" id="pddCrewName" readonly>
+          </div>
+
+          <div class="form-field full">
+            <label for="pddDesignation">5. DESIGNATION (NOT EDITABLE)</label>
+            <input type="text" id="pddDesignation" readonly>
+          </div>
+
+          <div class="form-field">
+            <label for="pddLobby">6. SIGN ON LOBBY</label>
+            <select id="pddLobby" required>
+              <option value="">-- Lobby चुनें --</option>
+              <option value="SDL">SDL</option>
+              <option value="NKJ">NKJ</option>
+              <option value="BJRI">BJRI</option>
+              <option value="PND">PND</option>
+              <option value="USL">USL</option>
+              <option value="BSP">BSP</option>
+              <option value="SGO">SGO</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="pddTrainNo">7. TRAIN NO.</label>
+            <input type="text" id="pddTrainNo" placeholder="उदा. 12854" required>
+          </div>
+
+          <div class="form-field">
+            <label for="pddToTime">8. SIGN ON TIME</label>
+            <input type="time" id="pddToTime" required oninput="updatePddDiff()">
+          </div>
+
+          <div class="form-field">
+            <label for="pddArrTime">9. ARR. TIME</label>
+            <input type="time" id="pddArrTime" required>
+          </div>
+
+          <div class="form-field">
+            <label for="pddDepTime">10. DEP. TIME</label>
+            <input type="time" id="pddDepTime" required oninput="updatePddDiff()">
+          </div>
+
+          <div class="form-field">
+            <label for="pddDiff">11. T.O. &amp; DEP. DIFF (HH:MM)</label>
+            <input type="text" id="pddDiff" class="calc-pdd" placeholder="HH:MM" readonly>
+          </div>
+
+          <div class="form-field full">
+            <label for="pddRemark">12. REMARK (REMARK शीट - कॉलम A या खुद लिखें)</label>
+            <input
+              type="text"
+              id="pddRemark"
+              class="remark-input"
+              list="pddRemarkList"
+              placeholder="लिस्ट से चुनें या अपना Remark टाइप करें..."
+              required
+            >
+            <datalist id="pddRemarkList"></datalist>
+            <span class="field-hint">ड्रॉपडाउन सुझाव चुन सकते हैं या कोई भी नया Remark लिख सकते हैं।</span>
+          </div>
+        </div>
+
+        <div id="pddModalStatus" class="modal-status"></div>
+
+        <div class="modal-actions">
+          <button type="submit" id="pddSubmitBtn" class="btn-submit-pdd">PDD SUBMIT</button>
+          <button type="button" class="btn-cancel" onclick="closeModal('pddModal')">बंद करें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAD फॉर्म मोडल -->
+  <div id="padModal" class="modal-backdrop" onclick="backdropClose(event, 'padModal')">
+    <div class="modal-card">
+      <div class="modal-header pad-hdr">
+        <h2>PAD ENTRY FORM — SDL LOBBY , SECR</h2>
+        <button type="button" class="close-btn" onclick="closeModal('padModal')">&times;</button>
+      </div>
+
+      <form id="padForm" class="modal-body" onsubmit="submitPadForm(event)">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="padTimestamp">1. TIME STAMP</label>
+            <input type="text" id="padTimestamp" readonly>
+          </div>
+
+          <div class="form-field">
+            <label for="padDate">2. DATE</label>
+            <input type="date" id="padDate" required>
+          </div>
+
+          <div class="form-field">
+            <label for="padCrewId">3. CREW ID (NOT EDITABLE)</label>
+            <input type="text" id="padCrewId" readonly>
+          </div>
+
+          <div class="form-field">
+            <label for="padCrewName">4. CREW NAME (NOT EDITABLE)</label>
+            <input type="text" id="padCrewName" readonly>
+          </div>
+
+          <div class="form-field full">
+            <label for="padDesignation">5. DESIGNATION (NOT EDITABLE)</label>
+            <input type="text" id="padDesignation" readonly>
+          </div>
+
+          <div class="form-field">
+            <label for="padLobby">6. SIGN OFF LOBBY</label>
+            <select id="padLobby" required>
+              <option value="">-- Lobby चुनें --</option>
+              <option value="SDL">SDL</option>
+              <option value="NKJ">NKJ</option>
+              <option value="BJRI">BJRI</option>
+              <option value="PND">PND</option>
+              <option value="USL">USL</option>
+              <option value="BSP">BSP</option>
+              <option value="SGO">SGO</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="padTrainNo">7. TRAIN NO.</label>
+            <input type="text" id="padTrainNo" placeholder="उदा. 12854" required>
+          </div>
+
+          <div class="form-field">
+            <label for="padSignOnTime">8. SIGN ON TIME</label>
+            <input type="time" id="padSignOnTime" required oninput="updatePadDiffs()">
+          </div>
+
+          <div class="form-field">
+            <label for="padArrTime">9. ARR. TIME</label>
+            <input type="time" id="padArrTime" required oninput="updatePadDiffs()">
+          </div>
+
+          <div class="form-field">
+            <label for="padSignOffTime">10. SIGN OFF TIME</label>
+            <input type="time" id="padSignOffTime" required oninput="updatePadDiffs()">
+          </div>
+
+          <div class="form-field">
+            <label for="padDiff">11. PAD (ARR. &amp; SIGN OFF DIFF)</label>
+            <input type="text" id="padDiff" class="calc-pad" placeholder="HH:MM" readonly>
+          </div>
+
+          <div class="form-field">
+            <label for="padTotalDuty">12. TOTAL DUTY HRS (SIGN ON &amp; SIGN OFF DIFF)</label>
+            <input type="text" id="padTotalDuty" class="calc-pad" placeholder="HH:MM" readonly>
+          </div>
+
+          <div class="form-field full">
+            <label for="padRemark">13. REMARK (REMARK शीट - कॉलम B या खुद लिखें)</label>
+            <input
+              type="text"
+              id="padRemark"
+              class="remark-input"
+              list="padRemarkList"
+              placeholder="लिस्ट से चुनें या अपना Remark टाइप करें..."
+              required
+            >
+            <datalist id="padRemarkList"></datalist>
+            <span class="field-hint">ड्रॉपडाउन सुझाव चुन सकते हैं या कोई भी नया Remark लिख सकते हैं।</span>
+          </div>
+        </div>
+
+        <div id="padModalStatus" class="modal-status"></div>
+
+        <div class="modal-actions">
+          <button type="submit" id="padSubmitBtn" class="btn-submit-pad">PAD SUBMIT</button>
+          <button type="button" class="btn-cancel" onclick="closeModal('padModal')">बंद करें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw6m3d4XtO2s3U8WjAun87WUD5_U7WiYkHGNx-XB383oS6oMM1vifJAcOx_wVh3Ev-p/exec';
+    let fetchTimer = null;
+    const remarksCache = { PDD: null, PAD: null };
+
+    function applyStatusClass(el, msg, tone) {
+      el.classList.remove('info', 'success', 'error');
+      el.textContent = msg || '';
+      if (!msg) return;
+      if (tone) el.classList.add(tone);
+    }
+
+    function setStatus(msg, tone) {
+      applyStatusClass(document.getElementById('statusMsg'), msg, tone);
+    }
+
+    function setModalStatus(id, msg, tone) {
+      applyStatusClass(document.getElementById(id), msg, tone);
+    }
+
+    function calcHHMM(startTime, endTime) {
+      if (!startTime || !endTime) return '';
+      const [sH, sM] = startTime.split(':').map(Number);
+      const [eH, eM] = endTime.split(':').map(Number);
+      let startMin = sH * 60 + sM;
+      let endMin = eH * 60 + eM;
+      if (endMin < startMin) endMin += 24 * 60;
+      const diff = endMin - startMin;
+      return `${String(Math.floor(diff / 60)).padStart(2, '0')}:${String(diff % 60).padStart(2, '0')}`;
+    }
+
+    function updatePddDiff() {
+      const toVal = document.getElementById('pddToTime').value;
+      const depVal = document.getElementById('pddDepTime').value;
+      document.getElementById('pddDiff').value = calcHHMM(toVal, depVal);
+    }
+
+    function updatePadDiffs() {
+      const signOn = document.getElementById('padSignOnTime').value;
+      const arr = document.getElementById('padArrTime').value;
+      const signOff = document.getElementById('padSignOffTime').value;
+      document.getElementById('padDiff').value = calcHHMM(arr, signOff);
+      document.getElementById('padTotalDuty').value = calcHHMM(signOn, signOff);
+    }
+
+    function jsonpRequest(params, onDone) {
+      const cbName = 'gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      const script = document.createElement('script');
+      const query = new URLSearchParams({ ...params, callback: cbName }).toString();
+
+      const timeout = setTimeout(() => {
+        cleanup();
+        onDone({ found: false, saved: false, ok: false, message: 'Timeout: Web App से जवाब नहीं मिला।' });
+      }, 12000);
+
+      function cleanup() {
+        clearTimeout(timeout);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function(res) {
+        cleanup();
+        onDone(res);
+      };
+
+      script.onerror = function() {
+        cleanup();
+        onDone({ found: false, saved: false, ok: false, message: 'एक्सेस एरर: Deploy में "Who has access: Anyone" चेक करें।' });
+      };
+
+      script.src = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes('?') ? '&' : '?') + query;
+      document.body.appendChild(script);
+    }
+
+    function handleCrisInput(input) {
+      const val = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      input.value = val;
+
+      const nameField = document.getElementById('crewName');
+      const desigField = document.getElementById('designation');
+      clearTimeout(fetchTimer);
+
+      if (!/^[A-Z]{3}[0-9]{4}$/.test(val)) {
+        nameField.value = '';
+        desigField.value = '';
+        setStatus('', '');
+        return;
+      }
+
+      nameField.value = '';
+      desigField.value = '';
+      setStatus('डेटा खोजा जा रहा है...', 'info');
+
+      fetchTimer = setTimeout(() => {
+        jsonpRequest({ action: 'fetch', crisId: val }, (res) => {
+          if (res && res.found) {
+            nameField.value = res.name || '';
+            desigField.value = res.designation || '';
+            setStatus('डेटा सफलतापूर्वक लोड हो गया!', 'success');
+          } else {
+            setStatus((res && res.message) || 'ID नहीं मिली!', 'error');
+          }
+        });
+      }, 250);
+    }
+
+    function formatNowTimestamp() {
+      return new Date().toLocaleString('en-IN', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+
+    function formatTodayInputDate() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function populateRemarksList(listEl, list) {
+      listEl.innerHTML = '';
+      list.forEach((item) => {
+        const opt = document.createElement('option');
+        opt.value = item;
+        listEl.appendChild(opt);
+      });
+    }
+
+    function loadRemarksDatalist(listId, inputId, statusId, type) {
+      const key = (type === 'PAD') ? 'PAD' : 'PDD';
+      const listEl = document.getElementById(listId);
+      const inputEl = document.getElementById(inputId);
+
+      if (Array.isArray(remarksCache[key])) {
+        populateRemarksList(listEl, remarksCache[key]);
+        return;
+      }
+
+      inputEl.placeholder = 'Remark सुझाव लोड हो रहे हैं...';
+      jsonpRequest({ action: 'remarks', type: key }, (res) => {
+        inputEl.placeholder = 'लिस्ट से चुनें या अपना Remark टाइप करें...';
+        if (res && res.ok && Array.isArray(res.remarks) && res.remarks.length > 0) {
+          remarksCache[key] = res.remarks;
+          populateRemarksList(listEl, res.remarks);
+        } else {
+          setModalStatus(statusId, (res && res.message) || 'REMARK सुझाव नहीं मिले; आप सीधे लिख सकते हैं।', 'info');
+        }
+      });
+    }
+
+    function openPddForm() {
+      const id = document.getElementById('crisId').value.trim();
+      const name = document.getElementById('crewName').value.trim();
+      const desig = document.getElementById('designation').value.trim();
+
+      if (!id || !name) {
+        alert('कृपया पहले सही CRIS ID (जैसे SDL1510) डालें और डेटा लोड होने दें।');
+        return;
+      }
+
+      document.getElementById('pddTimestamp').value = formatNowTimestamp();
+      document.getElementById('pddDate').value = formatTodayInputDate();
+      document.getElementById('pddCrewId').value = id;
+      document.getElementById('pddCrewName').value = name;
+      document.getElementById('pddDesignation').value = desig;
+      document.getElementById('pddLobby').value = '';
+      document.getElementById('pddTrainNo').value = '';
+      document.getElementById('pddToTime').value = '';
+      document.getElementById('pddArrTime').value = '';
+      document.getElementById('pddDepTime').value = '';
+      document.getElementById('pddDiff').value = '';
+      document.getElementById('pddRemark').value = '';
+      setModalStatus('pddModalStatus', '', '');
+
+      document.getElementById('pddModal').classList.add('open');
+      loadRemarksDatalist('pddRemarkList', 'pddRemark', 'pddModalStatus', 'PDD');
+    }
+
+    function openPadForm() {
+      const id = document.getElementById('crisId').value.trim();
+      const name = document.getElementById('crewName').value.trim();
+      const desig = document.getElementById('designation').value.trim();
+
+      if (!id || !name) {
+        alert('कृपया पहले सही CRIS ID (जैसे SDL1510) डालें और डेटा लोड होने दें।');
+        return;
+      }
+
+      document.getElementById('padTimestamp').value = formatNowTimestamp();
+      document.getElementById('padDate').value = formatTodayInputDate();
+      document.getElementById('padCrewId').value = id;
+      document.getElementById('padCrewName').value = name;
+      document.getElementById('padDesignation').value = desig;
+      document.getElementById('padLobby').value = '';
+      document.getElementById('padTrainNo').value = '';
+      document.getElementById('padSignOnTime').value = '';
+      document.getElementById('padArrTime').value = '';
+      document.getElementById('padSignOffTime').value = '';
+      document.getElementById('padDiff').value = '';
+      document.getElementById('padTotalDuty').value = '';
+      document.getElementById('padRemark').value = '';
+      setModalStatus('padModalStatus', '', '');
+
+      document.getElementById('padModal').classList.add('open');
+      loadRemarksDatalist('padRemarkList', 'padRemark', 'padModalStatus', 'PAD');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    function submitPddForm(event) {
+      event.preventDefault();
+      updatePddDiff();
+
+      const btn = document.getElementById('pddSubmitBtn');
+      btn.disabled = true;
+      setModalStatus('pddModalStatus', 'PDD शीट में सेव हो रहा है...', 'info');
+
+      const payload = {
+        action: 'save_pdd',
+        timestamp: document.getElementById('pddTimestamp').value,
+        date: document.getElementById('pddDate').value,
+        crewId: document.getElementById('pddCrewId').value,
+        crewName: document.getElementById('pddCrewName').value,
+        designation: document.getElementById('pddDesignation').value,
+        signOnLobby: document.getElementById('pddLobby').value,
+        trainNo: document.getElementById('pddTrainNo').value.trim(),
+        toTime: document.getElementById('pddToTime').value,
+        arrTime: document.getElementById('pddArrTime').value,
+        depTime: document.getElementById('pddDepTime').value,
+        toDepDiff: document.getElementById('pddDiff').value,
+        remark: document.getElementById('pddRemark').value.trim()
+      };
+
+      jsonpRequest(payload, (res) => {
+        btn.disabled = false;
+        if (res && res.saved) {
+          setModalStatus('pddModalStatus', res.message, 'success');
+          setStatus(res.message, 'success');
+          setTimeout(() => closeModal('pddModal'), 900);
+        } else {
+          setModalStatus('pddModalStatus', (res && res.message) || 'सेव करने में त्रुटि!', 'error');
+        }
+      });
+    }
+
+    function submitPadForm(event) {
+      event.preventDefault();
+      updatePadDiffs();
+
+      const btn = document.getElementById('padSubmitBtn');
+      btn.disabled = true;
+      setModalStatus('padModalStatus', 'PAD शीट में सेव हो रहा है...', 'info');
+
+      const payload = {
+        action: 'save_pad',
+        timestamp: document.getElementById('padTimestamp').value,
+        date: document.getElementById('padDate').value,
+        crewId: document.getElementById('padCrewId').value,
+        crewName: document.getElementById('padCrewName').value,
+        designation: document.getElementById('padDesignation').value,
+        signOffLobby: document.getElementById('padLobby').value,
+        trainNo: document.getElementById('padTrainNo').value.trim(),
+        signOnTime: document.getElementById('padSignOnTime').value,
+        arrTime: document.getElementById('padArrTime').value,
+        signOffTime: document.getElementById('padSignOffTime').value,
+        padDiff: document.getElementById('padDiff').value,
+        totalDutyHrs: document.getElementById('padTotalDuty').value,
+        remark: document.getElementById('padRemark').value.trim()
+      };
+
+      jsonpRequest(payload, (res) => {
+        btn.disabled = false;
+        if (res && res.saved) {
+          setModalStatus('padModalStatus', res.message, 'success');
+          setStatus(res.message, 'success');
+          setTimeout(() => closeModal('padModal'), 900);
+        } else {
+          setModalStatus('padModalStatus', (res && res.message) || 'सेव करने में त्रुटि!', 'error');
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
